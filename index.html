@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RONDONÓPOLIS STORE - Resume Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #3e545e;
+            --accent: #6366f1;
+            --success: #10b981;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Fundo Animado Profissional */
+        body {
+            background: linear-gradient(-45deg, #0f172a, #1e293b, #3e545e, #1e1b4b);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px 120px 20px;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .main-title {
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            font-weight: 800;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Controles Estilo Glassmorphism */
+        .controls {
+            width: 100%;
+            max-width: 850px;
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        /* Botões Animados */
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            text-transform: uppercase;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-upload { background: white; color: #0f172a; }
+        .btn-download { background: var(--success); color: white; }
+
+        .btn:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+        }
+
+        .btn:active { transform: scale(0.95); }
+
+        /* Brilho ao passar o mouse */
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: rgba(255,255,255,0.2);
+            transform: rotate(45deg);
+            transition: 0.5s;
+            opacity: 0;
+        }
+        .btn:hover::after { left: 120%; opacity: 1; }
+
+        /* Canvas do Currículo */
+        #resume-canvas {
+            width: 210mm;
+            min-height: 297mm;
+            background: white;
+            color: #333;
+            padding: 50px;
+            position: relative;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+            border-radius: 2px;
+            transform: scale(1);
+            transition: transform 0.3s ease;
+        }
+
+        /* Layout do Currículo (Fiel ao Modelo) */
+        .side-border {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 20px;
+            height: 100%;
+            background-color: var(--primary);
+        }
+
+        .header-section {
+            display: flex;
+            align-items: center;
+            gap: 50px;
+            margin-bottom: 60px;
+        }
+
+        .photo-container {
+            position: relative;
+            width: 190px;
+            height: 190px;
+            cursor: pointer;
+        }
+
+        .photo-container::before {
+            content: "";
+            position: absolute;
+            top: -25px;
+            left: -25px;
+            width: 200px;
+            height: 200px;
+            background-color: var(--primary);
+            border-bottom-right-radius: 90px;
+            z-index: 0;
+        }
+
+        #profile-img {
+            width: 190px;
+            height: 190px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 8px solid white;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .photo-label {
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            background: var(--primary);
+            color: white;
+            font-size: 10px;
+            padding: 5px 15px;
+            border-radius: 30px;
+            font-weight: 800;
+        }
+
+        .title-info h1 {
+            font-size: 40px;
+            color: var(--primary);
+            line-height: 1;
+            margin-bottom: 5px;
+            outline: none;
+        }
+
+        .section-title {
+            color: var(--primary);
+            font-size: 20px;
+            font-weight: 800;
+            border-bottom: 3px solid #f0f0f0;
+            margin: 40px 0 20px 0;
+            letter-spacing: 1px;
+        }
+
+        .content-area {
+            outline: none;
+            font-size: 16px;
+            line-height: 1.8;
+            color: #4b5563;
+        }
+
+        /* Barra PIX Profissional */
+        .pix-bar {
+            position: fixed;
+            bottom: 30px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            border-radius: 100px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            border: 1px solid white;
+            z-index: 1000;
+            animation: slideUp 0.8s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translate(-50%, 100px); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+
+        .pix-bar span { color: #1e293b; font-weight: 600; font-size: 14px; }
+        
+        .btn-pix-copy {
+            background: #0f172a;
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-pix-copy:hover { background: var(--accent); }
+
+        /* Mobile */
+        @media (max-width: 850px) {
+            #resume-canvas { width: 95vw; height: auto; padding: 25px; transform: scale(1); }
+            .header-section { flex-direction: column; text-align: center; }
+            .photo-container::before { display: none; }
+            .pix-bar { width: 90%; flex-direction: column; border-radius: 20px; text-align: center; bottom: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1 class="main-title">RONDONÓPOLIS STORE</h1>
+
+    <div class="controls">
+        <input type="file" id="imageInput" accept="image/*" style="display: none;">
+        <button class="btn btn-upload" onclick="document.getElementById('imageInput').click()">
+            <span>📷</span> MUDAR FOTO
+        </button>
+        <button class="btn btn-download" onclick="downloadPDF()">
+            <span>💾</span> SALVAR CURRÍCULO
+        </button>
+        <p style="width:100%; text-align:center; font-size:12px; opacity:0.8;">
+            Ambiente de edição profissional. Clique nos textos para alterar.
+        </p>
+    </div>
+
+    <div class="pix-bar" style="left: 50%; transform: translateX(-50%);">
+        <span>GOSTOU DA IDEIA? AJUDE A PÁGINA <b style="color:var(--success)">R$1,00</b></span>
+        <span id="pixKey" style="display:none;">agronomopontes@gmail.com</span>
+        <button class="btn-pix-copy" onclick="copyPix()">COPIAR PIX</button>
+    </div>
+
+    <div id="resume-canvas">
+        <div class="side-border"></div>
+
+        <header class="header-section">
+            <div class="photo-container" onclick="document.getElementById('imageInput').click()">
+                <img id="profile-img" src="https://cdn-icons-png.flaticon.com/512/149/149071.png">
+                <span class="photo-label">UPLOAD FOTO</span>
+            </div>
+            <div class="title-info">
+                <h1 contenteditable="true">NOME COMPLETO</h1>
+                <p contenteditable="true" style="font-size: 20px; color: #6b7280; font-weight: 500;">Sua Profissão</p>
+                <div style="margin-top: 20px; font-size: 14px; color: #4b5563; line-height: 1.6;" contenteditable="true">
+                    <strong>CONTATO</strong><br>
+                    📞 (66) 9 0000-0000<br>
+                    ✉️ seuemail@dominio.com<br>
+                    📍 Rondonópolis - MT
+                </div>
+            </div>
+        </header>
+
+        <section>
+            <div class="section-title">RESUMO PROFISSIONAL</div>
+            <div class="content-area" contenteditable="true">
+                Profissional dedicado com experiência em [Área]. Focado em resultados e desenvolvimento contínuo em Rondonópolis e região.
+            </div>
+        </section>
+
+        <section>
+            <div class="section-title">FORMAÇÃO</div>
+            <div class="content-area" contenteditable="true">
+                <p><strong>2020 — Especialização / Graduação</strong></p>
+                <p>Nome da Instituição - Cidade/Estado</p>
+            </div>
+        </section>
+
+        <section>
+            <div class="section-title">EXPERIÊNCIAS</div>
+            <div class="content-area" contenteditable="true">
+                <p><strong>2021 - Atualmente — Nome da Empresa</strong></p>
+                <p>Principais atividades desempenhadas e metas alcançadas durante o período.</p>
+            </div>
+        </section>
+
+        <section>
+            <div class="section-title">HABILIDADES</div>
+            <div class="content-area" contenteditable="true">
+                • Habilidade Técnica 01<br>
+                • Pacote Office Avançado<br>
+                • Atendimento ao Cliente<br>
+                • Gestão de Tempo
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Função Copiar PIX
+        function copyPix() {
+            const pix = "agronomopontes@gmail.com";
+            navigator.clipboard.writeText(pix).then(() => {
+                const btn = document.querySelector('.btn-pix-copy');
+                btn.innerText = "COPIADO!";
+                btn.style.background = "#10b981";
+                setTimeout(() => {
+                    btn.innerText = "COPIAR PIX";
+                    btn.style.background = "#0f172a";
+                }, 2000);
+            });
+        }
+
+        // Troca de Foto
+        const imageInput = document.getElementById('imageInput');
+        const profileImg = document.getElementById('profile-img');
+
+        imageInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => profileImg.src = e.target.result;
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Gerar PDF de Alta Qualidade
+        function downloadPDF() {
+            const element = document.getElementById('resume-canvas');
+            const opt = {
+                margin: 0,
+                filename: 'Curriculo_Profissional.pdf',
+                image: { type: 'jpeg', quality: 1 },
+                html2canvas: { scale: 3, useCORS: true, letterRendering: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+</body>
+</html>
